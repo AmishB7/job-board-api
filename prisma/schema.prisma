@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  Admin
+  User
+}
+
+enum Type {
+  Employer
+  Candidate
+}
+
+model User {
+  id             Int            @id @default(autoincrement())
+  firstname      String?
+  lastname       String?
+  password       String
+  role           Role
+  type           Type?
+  email          String         @unique
+  address        String?
+  phoneNo        String?
+  imageUrl       String?
+  isActive       Boolean?       @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now()) @updatedAt
+  organization   Organization?
+  userDocs       UserDoc[]
+  userJobs       UserJob[]
+  userCategories UserCategory[]
+}
+
+model Organization {
+  id              Int      @id @default(autoincrement())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId          Int      @unique
+  name            String
+  address         String?
+  imageUrl        String?
+  isActive        Boolean? @default(true)
+  establishedYear String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  jobs            Job[]
+}
+
+enum DocType {
+  resume
+  cover_letter
+  certificate
+}
+
+model UserDoc {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    Int
+  type      DocType
+  docUrl    String
+  isActive  Boolean? @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id             Int            @id @default(autoincrement())
+  name           String
+  isActive       Boolean?       @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  jobCategory    JobCategory[]
+  userCategories UserCategory[]
+}
+
+enum JobType {
+  full_time
+  part_time
+  remote
+  contract
+}
+
+model Job {
+  id             Int           @id @default(autoincrement())
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  organizationId Int
+  title          String
+  description    String?
+  type           JobType
+  payScale       String
+  viewCount      Int?
+  isActive       Boolean?      @default(true)
+  expiresAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  jobCategories  JobCategory[]
+  userJob        UserJob?
+}
+
+model JobCategory {
+  id         Int      @id @default(autoincrement())
+  job        Job      @relation(fields: [jobId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  jobId      Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  categoryId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum JobStatus {
+  applied
+  interview
+  offer
+  declined
+  closed
+}
+
+model UserJob {
+  id           Int       @id @default(autoincrement())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId       Int
+  job          Job       @relation(fields: [jobId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  jobId        Int       @unique
+  status       JobStatus
+  isBookmarked Boolean?  @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model UserCategory {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId     Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  categoryId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
